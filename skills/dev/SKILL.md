@@ -59,7 +59,7 @@ Once the plan is agreed and the user says "go", build all the way to the agreed 
 
 - **Default (single-pass to goal):** Work end-to-end until the agreed goal is met. You may use subagents for implementation, exploration, or checking if the harness supports them; never require a specific provider or model.
 - **Built-in pre-return hygiene:** Before coming back, run the relevant builds and targeted tests, check obvious edge cases and default-path behavior, remove leftover debug or scratch files, and update any docs whose behavior changed.
-- **Optional review gate (only when asked):** If the user specifies an extra review bar (for example, running `council` to a target score like `/council 8` or `/council 9`), run that review-and-refine loop as part of Stage 3 before returning, respecting its round cap. Never invoke `council` unless asked.
+- **Optional review:** Use `council` for one read-only round when independent feedback would help. If the user sets a target score (for example, `/council 8`), run the review-and-refine loop during Stage 3 and respect its round cap.
 - **Phased execution (only when planned in Stage 2):** Stop between phases only if you and the user explicitly decided during planning to split the work into phases (e.g., Phase 1, 2, 3). At the end of each phase, verify it, offer a commit message, and wait for "next".
 - **Distilled brief or spec (when handing off):** When the user wants the work executed in a fresh branch, worktree, or separate thread instead of here, write a clean, self-contained spec or prompt grounded in the base branch (no exploratory baggage or branch-local assumptions) covering the problem, settled decisions, scope, and verification.
 

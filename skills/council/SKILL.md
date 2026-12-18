@@ -1,7 +1,6 @@
 ---
 name: council
 description: "Run a multi-model council of delegates to review plans, code, PRs, or ideas and score quality out of 10. Without a target score (/council), runs 1 read-only feedback round. With a target score (/council 8), iterates up to 3 rounds (or a user-specified cap) with optional per-delegate score overrides. Also sets up and manages the local delegate roster."
-disable-model-invocation: true
 ---
 
 # Council
@@ -68,7 +67,7 @@ Give every delegate the exact artifact or context under review (plan, diff, doc,
 
 ## 3. Execution Modes
 
-Determine the mode from the user's invocation:
+Use Mode A by default, including when the model selects council automatically. Use Mode B only when the user provides a target score.
 
 ### Mode A: Feedback Only (No Target Score — e.g., `/council` or `/council review this plan`)
 - Run **1 round only**. Do **not** edit or modify the plan, doc, or code.
