@@ -11,6 +11,7 @@ They work in Codex, OpenCode, Claude Code, and Antigravity. `council` uses [T3 C
 | `bstack` | "sync my bstack" / "update my stack" | Sets up symlinks across harnesses, pulls updates, and commits and pushes local `bstack` changes to your remote. |
 | `add-skill` | "use add-skill to create ..." | Creates a new skill in `skills/<name>/SKILL.md` and updates this README without committing or pushing by default. |
 | `dev` | `/dev` | Interactive engineering partner for starting, exploring, designing, building, and iterating on bugs, features, performance work, or research ideas while you steer every decision. |
+| `open-pr` | `/open-pr` or `/open-pr $council 9 max 5 rounds` | Finishes the agreed work, records decisions, verifies changes and opens or updates a PR without merging. Reuses a current council review or runs one automatically. Add `without council` to skip or name a custom PR skill for publication. |
 | `council` | (automatic) or `/council` or `/council 8` | Gets scored feedback out of 10 from your configured delegates in parallel. Add a target score (like `/council 8`) to iterate for up to 3 rounds by default. Each delegate must meet the target unless the main agent justifies an enabled override. |
 | `how` | (automatic) or `/how` | Spawns a read-only exploration subagent to explain how a subsystem works. |
 | `why` | (automatic) or `/why` | Answers why code works a certain way from git commits, PR discussions, and history. |
