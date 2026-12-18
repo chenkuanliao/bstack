@@ -1,6 +1,6 @@
 ---
 name: council
-description: "Run a multi-model council of delegates to review plans, code, PRs, or ideas and score quality out of 10. Without a target score (/council), runs 1 read-only feedback round; with a target score (/council 8), iterates up to 3 rounds (or a user-specified cap) until all delegates reach the target. Also sets up and manages the local delegate roster."
+description: "Run a multi-model council of delegates to review plans, code, PRs, or ideas and score quality out of 10. Without a target score (/council), runs 1 read-only feedback round. With a target score (/council 8), iterates up to 3 rounds (or a user-specified cap) with optional per-delegate score overrides. Also sets up and manages the local delegate roster."
 disable-model-invocation: true
 ---
 
@@ -24,6 +24,7 @@ The delegate roster is stored locally beside this skill at `<skill-dir>/delegate
       "name": "Display Name",
       "provider": "provider-or-harness-name",
       "model": "model-id",
+      "allowScoreOverride": false,
       "options": {
         "effort": "high"
       }
@@ -32,6 +33,9 @@ The delegate roster is stored locally beside this skill at `<skill-dir>/delegate
 }
 ```
 - Keep entries minimal: `name`, `provider` (harness/provider), `model`, and `options` (thinking/reasoning settings, `{}` if none).
+
+- Optional `allowScoreOverride` defaults to `false`. Only the JSON boolean `true` allows the main agent to consider stopping below target in Mode B. Preserve this field when editing the roster.
+- Keep this setting local to the main agent. Never pass it in provider `options` or tell delegates which scores can be overridden. All delegates participate in every round.
 
 ### First-Time Setup & Roster Management
 - **Missing or empty roster:** If `<skill-dir>/delegates.json` does not exist or `delegates` is empty:
@@ -86,7 +90,7 @@ Determine the mode from the user's invocation:
      - **Recommended Next Steps** — concrete options for what to refine next
 
 ### Mode B: Iterative Refinement (Target Score Given — e.g., `/council 8` or `/council 9 review this plan`)
-- Parse the target score `T` out of 10 (every delegate must reach `>= T`).
+- Parse the target score `T` out of 10. By default every delegate must reach `T`.
 - **Round cap:** Default to **at most 3 rounds**. Honor a higher or lower cap if the user explicitly specifies one (e.g., *"max 5 rounds"*) or asks for extra rounds afterward.
 - **Per-round loop (`round = 1 .. max_rounds`):**
   1. Launch **all** configured delegates in parallel (read-only) on the current version of the artifact.
@@ -96,6 +100,11 @@ Determine the mode from the user's invocation:
   3. Record each delegate's score (`no score` if omitted — never invent one, and never count `no score` as meeting `T`).
   4. **Check stop conditions:**
      - **All delegates scored `>= T`** → stop; target met.
+     - **Discretionary override** → the main agent may stop before `max_rounds` only if all of the following hold in this round:
+       - Every delegate returned a valid score out of 10. A missing or invalid score prevents an override.
+       - At least one delegate has overrides disabled, and every such delegate scored `>= T`.
+       - The main agent independently evaluated every below-target delegate's objections against the task and can explain why each is out of scope, unsupported, or too minor to warrant another round. If any raises a valid issue worth fixing or the evidence is unclear, continue within the round cap.
+       - Judge the objections on their merits regardless of the score gap. Never override solely to save time or tokens.
      - **Reached `max_rounds`** → stop; report the current state, remaining gaps, and note that the user can ask for extra rounds if desired.
   5. **Update & continue:** Evaluate the feedback in the main thread, **fight scope creep** (push back on out-of-scope requests rather than bloating the plan/code to chase a number), apply the valid improvements you agree with, and begin the next fresh round.
 - Present the final summary in the chat reply:
@@ -113,7 +122,7 @@ Determine the mode from the user's invocation:
   Follow the table with a concise summary of:
   - **Key improvements made** across rounds
   - **Remaining issues or disagreements** (if stopped at the round cap or pushed back on scope)
-  - **Current status** (target met vs. stopped at round cap)
+  - **Current status** (target met, stopped with override, or reached round cap). For an override, keep the original scores visible, name each affected delegate, and explain the objection, the reason for dismissing it, and any accepted risk. Never report an override as target met.
 
 ---
 
